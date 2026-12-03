@@ -92,6 +92,34 @@ ventilateur tourner 30 s avant chaque mesure, horodate en UTC via NTP et publie 
 JSON** que le simulateur. Il se connecte au broker avec un identifiant égal à son `sensorId`, ce qui
 permet l'ACL par capteur.
 
+### Capteur embarqué basse consommation en C (simulé sur Wokwi)
+
+Le dossier `firmware/esp32-idf-lowpower` contient un second firmware, écrit en **C** avec les API
+ESP-IDF, pensé pour un capteur sur batterie. Il tourne gratuitement dans le simulateur **Wokwi**
+(wokwi.com), sans matériel : un potentiomètre y joue la sortie analogique du capteur de poussières
+Sharp GP2Y1010.
+
+Un cycle : réveil → lecture du capteur (impulsion LED de 320 µs, échantillonnage à 280 µs comme le
+demande la fiche technique, moyenne de 10 mesures, ADC étalonné) → Wi-Fi → **un** message MQTT en
+QoS 1, en attendant l'accusé du broker → **sommeil profond** 60 s. Choix pour l'autonomie :
+
+- mesure faite avant d'allumer la radio (les pics de courant du Wi-Fi faussent l'ADC) ;
+- synchronisation NTP seulement après une mise sous tension : l'horloge RTC continue pendant le sommeil ;
+- nom et position envoyés une seule fois (drapeau conservé en mémoire RTC) ;
+- délais maximum Wi-Fi et broker : sans réseau, le capteur se rendort au lieu de vider la batterie ;
+- broche de la LED maintenue éteinte pendant le sommeil.
+
+Vérifié dans Wokwi : la mesure suit le potentiomètre, connexion Wi-Fi et NTP, publication QoS 1
+acquittée par le broker public HiveMQ avec un horodatage UTC valide, réveil par minuterie
+(`DEEPSLEEP_RESET`, compteur de démarrages conservé en mémoire RTC).
+
+Limites :
+- hors réseau, la mesure est perdue (pas de mise en mémoire tampon) ;
+- pas encore de TLS (le broker de production l'exige, constat F2 du module 5) ;
+- dans l'éditeur web de Wokwi (cœur Arduino), l'entrée en sommeil est suivie d'un reset
+  `TG1WDT` qui efface la mémoire RTC avant le vrai réveil, même Wi-Fi désactivé : c'est un
+  artefact du simulateur, pas du firmware ; la compilation ESP-IDF native n'a pas été testée.
+
 ## 6. Résultats
 
 **Tests automatisés** : 16 tests, tous verts (`mvn verify`, exécutés aussi par GitHub Actions).

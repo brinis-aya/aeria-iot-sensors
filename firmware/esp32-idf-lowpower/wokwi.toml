@@ -1,0 +1,5 @@
+# Wokwi for VS Code / wokwi-cli: simulates the idf.py build output.
+[wokwi]
+version = 1
+firmware = 'build/flasher_args.json'
+elf = 'build/aeria-node.elf'

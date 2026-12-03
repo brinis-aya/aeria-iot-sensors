@@ -28,6 +28,8 @@ service validates them and stores them in **PostgreSQL**.
   impossible values) so the data-cleaning step downstream has real work to do.
 - **Real hardware**: an Arduino sketch for an ESP32 with a Nova SDS011 particle sensor and a BME280
   (temperature/humidity) that publishes the exact same JSON — see [`firmware/`](firmware/esp32-sds011).
+- **Low-power node in C**: ESP-IDF firmware (dust sensor → one MQTT message → deep sleep) that runs
+  free in the Wokwi simulator, no hardware needed — see [`firmware/esp32-idf-lowpower`](firmware/esp32-idf-lowpower).
 - **Ingestion**: subscribes to `aeria/sensors/+/measurements`, rejects physically impossible readings,
   checks that the sensor id in the payload matches the topic, and is idempotent (MQTT QoS 1 can redeliver).
 - **Backfill**: generates N days of history directly in the database so later modules have data to learn from.

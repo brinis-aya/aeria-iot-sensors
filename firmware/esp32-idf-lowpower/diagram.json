@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "author": "BRINIS Aya",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "dust", "top": 20, "left": 180, "attrs": { "value": "250" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "dust:GND", "esp:GND.2", "black", [] ],
+    [ "dust:VCC", "esp:3V3", "red", [] ],
+    [ "dust:SIG", "esp:34", "green", [] ]
+  ],
+  "dependencies": {}
+}
